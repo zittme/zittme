@@ -196,7 +196,8 @@ class CommunicationController extends communication
 	{
 		// Encode the title and content.
 		$title = escape($title, false);
-		$content = Zittme\Framework\Filters\HTMLFilter::clean((string)$content);
+		$allow_editor_components = array_keys(get_object_vars(EditorModel::getComponentList()));
+		$content = Zittme\Framework\Filters\HTMLFilter::clean((string)$content, false, $allow_editor_components);
 		if (config('db.master.charset') !== 'utf8mb4')
 		{
 			$title = utf8_mbencode($title);
@@ -322,13 +323,16 @@ class CommunicationController extends communication
 			$title,
 		]);
 
+		$allow_editor_components = array_keys(get_object_vars(EditorModel::getComponentList()));
+		$content = Zittme\Framework\Filters\HTMLFilter::clean((string)$content, false, $allow_editor_components);
+
 		// 공통 메일 레이아웃(헤더·카드·버튼·푸터)을 씌운다
 		$mail_content = \Zittme\Framework\MailTemplate::wrap($title,
 			\Zittme\Framework\MailTemplate::infoTable([
 				lang('sender') => escape($sender->nick_name),
 			])
 			. '<div style="padding:16px 18px;background:#f7f9fc;border-radius:12px">'
-			. utf8_mbencode(Zittme\Framework\Filters\HTMLFilter::clean((string)$content))
+			. utf8_mbencode($content)
 			. '</div>',
 			[
 				'greeting' => sprintf(lang('mail_greeting'), $recipient->nick_name),
