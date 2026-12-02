@@ -542,6 +542,11 @@ a img {
 		@include btnGroup;
 	}
 }
+.btnArea a.btn, .btn-group > a.btn {
+	@if $enable_xe_btn_styles {
+		color: #333333;
+	}
+}
 .Zittme_button_wrapper {
 	@include btnArea;
 }

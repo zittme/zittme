@@ -100,7 +100,7 @@
 .edz__pop--icons button{display:flex !important;align-items:center;gap:9px;}
 .edz__pop--icons button svg{flex:0 0 auto;color:var(--edz-sub);}
 
-.edz__body{padding:16px;min-height:200px;outline:0;}
+.edz__body{padding:16px;min-height:200px;outline:0;font-weight:400;font-style:normal;}
 .edz .edz__body:focus,.edz .edz__body:focus-visible{outline:0;}
 .edz__body:empty::before,.edz__body>p:only-child:has(>br:only-child)::before{content:attr(data-placeholder);color:var(--edz-sub);pointer-events:none;}
 .edz__body>p:only-child:has(>br:only-child){position:relative;}

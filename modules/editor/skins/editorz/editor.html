@@ -145,7 +145,7 @@
          data-editor-primary-key-name="{$editor_primary_key_name}"
          data-editor-content-key-name="{$editor_content_key_name}"
          data-editor-height="{$editor_height}"
-         style="min-height:{$editor_height}px<!--@if($content_paragraph_spacing && preg_match('/^[0-9.]+(px|em|rem)?$/', $content_paragraph_spacing))-->;--edz-para:{$content_paragraph_spacing}<!--@end-->">
+         style="min-height:{$editor_height}px<!--@if($content_paragraph_spacing && preg_match('/^[0-9.]+(px|em|rem)?$/', $content_paragraph_spacing))-->;--edz-para:{$content_paragraph_spacing}<!--@end--><!--@if($content_font_size && preg_match('/^[0-9.]+(px|pt|em|rem|%)$/', $content_font_size))-->;font-size:{$content_font_size}<!--@end--><!--@if($content_line_height && preg_match('/^[0-9.]+(px|em|rem|%)?$/', $content_line_height))-->;line-height:{$content_line_height}<!--@end--><!--@if($content_font && preg_match('/^[a-zA-Z0-9 ,_-]+$/', $content_font))-->;font-family:{$content_font}<!--@end-->">
     </div>
 
     <textarea class="edz__src" id="edz_src_{$editor_sequence}" spellcheck="false" aria-label="{$lang->edz_src}" hidden></textarea>
