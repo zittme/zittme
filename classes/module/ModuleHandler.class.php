@@ -1188,7 +1188,7 @@ class ModuleHandler extends Handler
 								}
 
 								$php_file = FileHandler::exists($menu->php_file);
-								if(!$php_file)
+								if(!$php_file || filemtime($php_file) < filemtime(RX_BASEDIR . 'modules/menu/menu.admin.controller.php'))
 								{
 									$oMenuAdminController->makeXmlFile($menu->menu_srl);
 									$php_file = FileHandler::exists($menu->php_file);

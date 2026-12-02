@@ -3,7 +3,7 @@
 /**
  * ZITTME_VERSION is the version number of the Zittme CMS.
  */
-define('ZITTME_VERSION', '1.1.8');
+define('ZITTME_VERSION', '1.1.9');
 
 /**
  * RX_VERSION is the Rhymix engine compatibility version.
