@@ -752,3 +752,5 @@ html { scroll-behavior: smooth; }
 .shp-attrs { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 0 16px; font-size: 13.5px; }
 .shp-attrs dt { color: var(--shp-sub); white-space: nowrap; }
 .shp-attrs dd { margin: 0; color: var(--shp-text); }
+.shp-cfdi-help { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--shp-sub, #6b7684); }
+.shp-cfdi-fields select { width: 100%; }

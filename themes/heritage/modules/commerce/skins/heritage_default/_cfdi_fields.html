@@ -1,0 +1,9 @@
+@version(2)
+<div class="shp-form-grid shp-cfdi-fields">
+	<div class="shp-row"><label>{{ $lang->cfdi_rfc }} *</label><input type="text" name="cfdi_rfc" maxlength="13" autocomplete="off" style="text-transform:uppercase" value="{{ $shp_cfdi_val->rfc ?? '' }}" placeholder="XAXX010101000" /></div>
+	<div class="shp-row"><label>{{ $lang->cfdi_legal_name }} *</label><input type="text" name="cfdi_legal_name" maxlength="254" value="{{ $shp_cfdi_val->legal_name ?? '' }}" /><small class="shp-cfdi-help">{{ $lang->cfdi_legal_name_help }}</small></div>
+	<div class="shp-row"><label>{{ $lang->cfdi_tax_regime }} *</label><select name="cfdi_tax_regime"><option value=""></option>@foreach (\Zittme\Modules\Commerce\Models\Cfdi::TAX_REGIMES as $shp_cfdi_code)<option value="{{ $shp_cfdi_code }}" @if (($shp_cfdi_val->tax_regime ?? '') === $shp_cfdi_code) selected @endif>{{ \Zittme\Modules\Commerce\Models\Cfdi::regimeLabel($shp_cfdi_code) }}</option>@endforeach</select></div>
+	<div class="shp-row"><label>{{ $lang->cfdi_use }} *</label><select name="cfdi_cfdi_use"><option value=""></option>@foreach (\Zittme\Modules\Commerce\Models\Cfdi::CFDI_USES as $shp_cfdi_code)<option value="{{ $shp_cfdi_code }}" @if (($shp_cfdi_val->cfdi_use ?? 'G03') === $shp_cfdi_code) selected @endif>{{ \Zittme\Modules\Commerce\Models\Cfdi::useLabel($shp_cfdi_code) }}</option>@endforeach</select></div>
+	<div class="shp-row"><label>{{ $lang->cfdi_zipcode }} *</label><input type="text" name="cfdi_zipcode" maxlength="5" inputmode="numeric" value="{{ $shp_cfdi_val->zipcode ?? '' }}" /><small class="shp-cfdi-help">{{ $lang->cfdi_zipcode_help }}</small></div>
+	<div class="shp-row"><label>{{ $lang->cfdi_email }}</label><input type="email" name="cfdi_email" maxlength="120" value="{{ $shp_cfdi_val->email ?? '' }}" /></div>
+</div>

@@ -83,6 +83,23 @@
 			</tbody>
 		</table>
 		@endif
+
+		@if (class_exists('\Zittme\Modules\Commerce\Models\Cfdi') && \Zittme\Modules\Commerce\Models\Cfdi::enabled())
+		@php $shp_cfdi_val = \Zittme\Modules\Commerce\Models\Cfdi::profile((int)$logged_info->member_srl); @endphp
+		<details class="shp-box shp-cfdi" style="margin-top:16px" @if (!$shp_cfdi_val) open @endif>
+			<summary style="cursor:pointer;font-weight:700">{{ $lang->cfdi_profile_title }}@if ($shp_cfdi_val) <small style="font-weight:500;color:var(--shp-sub, #6b7684)">{{ $shp_cfdi_val->rfc }}</small>@endif</summary>
+			<p class="shp-cfdi-help" style="margin:10px 0 12px">{{ $lang->cfdi_profile_help }}</p>
+			<form action="{{ getUrl('') }}" method="post">
+				<input type="hidden" name="act" value="procCommerceCfdiProfile" />
+				<input type="hidden" name="mid" value="{{ $mid }}" />
+				@include('_cfdi_fields')
+				<div style="display:flex;gap:8px;margin-top:12px">
+					<button type="submit" class="shp-btn shp-btn-primary">{{ $lang->cfdi_profile_save }}</button>
+					@if ($shp_cfdi_val)<button type="submit" name="cfdi_delete" value="Y" class="shp-btn shp-btn-ghost" formnovalidate onclick="return confirm('{{ $lang->cfdi_profile_delete_ask }}')">{{ $lang->cfdi_profile_delete }}</button>@endif
+				</div>
+			</form>
+		</details>
+		@endif
 	@else
 	<p class="shp-detail-summary">{{ $lang->shop_guest_lookup_help }}</p>
 	<form action="{{ getUrl('') }}" method="post" class="shp-form">

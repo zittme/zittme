@@ -218,6 +218,33 @@
 	</form>
 	@endif
 
+	@if (class_exists('\Zittme\Modules\Commerce\Models\Cfdi') && \Zittme\Modules\Commerce\Models\Cfdi::enabled() && (int)$order->member_srl > 0 && (int)($logged_info->member_srl ?? 0) === (int)$order->member_srl)
+	@php $shp_cfdi_row = \Zittme\Modules\Commerce\Models\Cfdi::forOrder((int)$order->order_srl); @endphp
+	@if ($shp_cfdi_row || $order->status === 'paid')
+	<div class="shp-box shp-cfdi" style="margin-top:12px">
+		<h3>{{ $lang->cfdi_title }}</h3>
+		@if ($shp_cfdi_row)
+		<div class="shp-summary-row"><span>{{ $lang->cfdi_status }}</span><span><strong>{{ \Zittme\Modules\Commerce\Models\Cfdi::statusLabel($shp_cfdi_row->status) }}</strong></span></div>
+		<div class="shp-summary-row"><span>{{ $lang->cfdi_rfc }}</span><span>{{ $shp_cfdi_row->rfc }}</span></div>
+		@if (trim((string)$shp_cfdi_row->admin_memo) !== '')<p class="shp-cfdi-help" style="margin:8px 0 0">{{ $shp_cfdi_row->admin_memo }}</p>@endif
+		@else
+		@php $shp_cfdi_val = \Zittme\Modules\Commerce\Models\Cfdi::profile((int)$order->member_srl); @endphp
+		<details>
+			<summary style="cursor:pointer">{{ $lang->cfdi_request_check }}</summary>
+			<form action="{{ getUrl('') }}" method="post" style="margin-top:12px">
+				<input type="hidden" name="act" value="procCommerceCfdiRequest" />
+				<input type="hidden" name="mid" value="{{ $mid }}" />
+				<input type="hidden" name="order_code" value="{{ $order->order_code }}" />
+				@include('_cfdi_fields')
+				<p class="shp-cfdi-help" style="margin:10px 0">{{ $lang->cfdi_checkout_note }}</p>
+				<button type="submit" class="shp-btn shp-btn-primary" style="width:100%">{{ $lang->cfdi_request_submit }}</button>
+			</form>
+		</details>
+		@endif
+	</div>
+	@endif
+	@endif
+
 	<p class="shp-foot-links">
 		<a href="{{ getUrl('', 'mid', $mid, 'act', 'dispCommerceList') }}">{{ $lang->shop_back_list }}</a>
 		<a href="{{ getUrl('', 'mid', $mid, 'act', 'dispCommerceMyOrders') }}">{{ $lang->shop_my_orders }}</a>

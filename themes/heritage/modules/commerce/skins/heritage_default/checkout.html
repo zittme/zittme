@@ -115,6 +115,24 @@
 					</div>
 				</div>
 
+				@if (class_exists('\Zittme\Modules\Commerce\Models\Cfdi') && \Zittme\Modules\Commerce\Models\Cfdi::enabled())
+				@php $shp_cfdi_val = $is_member ? \Zittme\Modules\Commerce\Models\Cfdi::profile((int)$logged_info->member_srl) : null; @endphp
+				<div class="shp-box shp-cfdi">
+					<h3>{{ $lang->cfdi_title }}</h3>
+					<label class="shp-save-addr"><input type="checkbox" name="cfdi_request" value="Y" id="shpCfdiToggle" @if ($shp_cfdi_val) checked @endif /> {{ $lang->cfdi_request_check }}</label>
+					<div id="shpCfdiBody" @if (!$shp_cfdi_val) hidden @endif style="margin-top:12px">
+						@include('_cfdi_fields')
+						<p class="shp-cfdi-help" style="margin:10px 0 0">{{ $lang->cfdi_checkout_note }}</p>
+					</div>
+					<script>
+					(function () {
+						var t = document.getElementById('shpCfdiToggle'), b = document.getElementById('shpCfdiBody');
+						if (t && b) t.addEventListener('change', function () { b.hidden = !t.checked; });
+					})();
+					</script>
+				</div>
+				@endif
+
 				<div class="shp-box">
 					<h3>{{ $lang->shop_item }}</h3>
 					@foreach ($cart->items as $entry)
@@ -492,7 +510,7 @@
 				return;
 			}
 			var script = document.createElement('script');
-			script.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+			script.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
 			script.onload = openPostcode;
 			document.head.appendChild(script);
 		});

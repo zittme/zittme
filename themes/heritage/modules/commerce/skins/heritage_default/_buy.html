@@ -69,6 +69,8 @@
 			<p class="shp-warn">{{ $lang->shop_not_purchasable }}</p>
 			@elseif (!$adult_ok)
 			<p class="shp-warn">{{ $lang->shop_adult_gate }}</p>
+			@elseif (!empty($item_ext_url))
+			<div class="shp-actions"><a class="shp-btn shp-btn-primary" href="{{ $item_ext_url }}" target="_blank" rel="noopener nofollow">{{ $lang->shop_ext_buy }}</a></div>
 			@else
 			<form action="{{ getUrl('') }}" method="post" id="shpBuyForm">
 				<input type="hidden" name="act" value="procCommerceCartAdd" />
