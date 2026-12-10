@@ -10,7 +10,7 @@ define('ZITTME_VERSION', '1.1.9');
  * Third-party modules use this with version_compare() to check compatibility,
  * so it must track the upstream Rhymix version Zittme is based on.
  */
-define('RX_VERSION', '2.1.42');
+define('RX_VERSION', '2.1.43');
 
 /**
  * RX_MICROTIME is the startup time of the current script, in microseconds since the Unix epoch.

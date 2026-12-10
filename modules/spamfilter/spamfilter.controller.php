@@ -19,24 +19,20 @@ class SpamfilterController extends Spamfilter
 	);
 
 	/**
-	 * @brief Initialization
-	 */
-	function init()
-	{
-	}
-
-	/**
 	 * @brief Call this function in case you need to stop the spam filter's usage during the batch work
 	 */
-	function setAvoidLog()
+	public static function setAvoidLog()
 	{
 		$_SESSION['avoid_log'] = true;
 	}
 
 	/**
-	 * @brief The routine process to check the time it takes to store a document, when writing it, and to ban IP/word
+	 * Event handler for document.insertDocument (before)
+	 *
+	 * @param object $obj
+	 * @param string $mode
 	 */
-	function triggerInsertDocument(&$obj)
+	public function triggerInsertDocument($obj, $mode = 'insert')
 	{
 		if (!empty($_SESSION['avoid_log']))
 		{
@@ -52,6 +48,16 @@ class SpamfilterController extends Spamfilter
 		{
 			if($logged_info->is_admin == 'Y') return;
 			if($grant->manager) return;
+		}
+
+		// Check rate limit
+		if ($mode === 'insert')
+		{
+			$output = SpamfilterModel::checkLimited('document');
+			if (!$output->toBool())
+			{
+				return $output;
+			}
 		}
 
 		// Check if the IP is prohibited
@@ -87,20 +93,31 @@ class SpamfilterController extends Spamfilter
 		{
 			return $output;
 		}
-		// Check the specified time beside the modificaiton time
-		if($obj->document_srl == 0)
-		{
-			$output = SpamfilterModel::checkLimited();
-			if(!$output->toBool()) return $output;
-		}
+
 		// Save a log
-		$this->insertLog();
+		if ($mode === 'insert')
+		{
+			$this->insertLog('document');
+		}
 	}
 
 	/**
-	 * @brief The routine process to check the time it takes to store a comment, and to ban IP/word
+	 * Event handler for document.updateDocument (before)
+	 *
+	 * @param object $obj
 	 */
-	function triggerInsertComment(&$obj)
+	public function triggerUpdateDocument($obj)
+	{
+		return $this->triggerInsertDocument($obj, 'update');
+	}
+
+	/**
+	 * Event handler for comment.insertComment (before)
+	 *
+	 * @param object $obj
+	 * @param string $mode
+	 */
+	public function triggerInsertComment($obj, $mode = 'insert')
 	{
 		if (!empty($_SESSION['avoid_log']))
 		{
@@ -116,6 +133,16 @@ class SpamfilterController extends Spamfilter
 		{
 			if($logged_info->is_admin == 'Y') return;
 			if($grant->manager) return;
+		}
+
+		// Check rate limit
+		if ($mode === 'insert')
+		{
+			$output = SpamfilterModel::checkLimited('comment');
+			if (!$output->toBool())
+			{
+				return $output;
+			}
 		}
 
 		// Check if the IP is prohibited
@@ -140,74 +167,28 @@ class SpamfilterController extends Spamfilter
 		}
 		$output = SpamfilterModel::isDeniedWord($text);
 		if(!$output->toBool()) return $output;
-		// If the specified time check is not modified
-		if(!$obj->__isupdate)
-		{
-			$output = SpamfilterModel::checkLimited();
-			if(!$output->toBool()) return $output;
-		}
-		unset($obj->__isupdate);
+
 		// Save a log
-		$this->insertLog();
+		if ($mode === 'insert')
+		{
+			$this->insertLog('comment');
+		}
 	}
 
 	/**
-	 * @brief IP registration
-	 * The registered IP address is considered as a spammer
+	 * Event handler for comment.updateComment (before)
+	 *
+	 * @param object $obj
 	 */
-	function insertIP($ipaddress_list, $description = null)
+	public function triggerUpdateComment($obj)
 	{
-		if (!is_array($ipaddress_list))
-		{
-			$ipaddress_list = array_map('trim', explode("\n", $ipaddress_list));
-		}
-		$fail_list = '';
-		$output = null;
-
-		foreach ($ipaddress_list as $ipaddress)
-		{
-			if ($ipaddress === '')
-			{
-				continue;
-			}
-
-			$args = new stdClass;
-			if (preg_match('@^(.+?)(?://|#)(.*)$@', $ipaddress, $matches))
-			{
-				$args->ipaddress = trim($matches[1]);
-				$args->description = trim($matches[2]);
-			}
-			else
-			{
-				$args->ipaddress = $ipaddress;
-				$args->description = $description;
-			}
-
-			if (!Zittme\Framework\Filters\IpFilter::validateRange($args->ipaddress))
-			{
-				return new BaseObject(-1, 'msg_invalid_ip');
-			}
-
-			$output = executeQuery('spamfilter.insertDeniedIP', $args);
-			if (!$output->toBool())
-			{
-				$fail_list .= $args->ipaddress . '<br />';
-			}
-		}
-
-		if ($output)
-		{
-			$output->add('fail_list', $fail_list);
-		}
-
-		Zittme\Framework\Cache::delete('spamfilter:denied_ip_list');
-		return $output;
+		return $this->triggerInsertComment($obj, 'update');
 	}
 
 	/**
 	 * Block voting from a spam IP.
 	 */
-	function triggerVote(&$obj)
+	public function triggerVote(&$obj)
 	{
 		if (!empty($_SESSION['avoid_log']))
 		{
@@ -239,7 +220,7 @@ class SpamfilterController extends Spamfilter
 	/**
 	 * Block reporting from a spam IP.
 	 */
-	function triggerDeclare(&$obj)
+	public function triggerDeclare(&$obj)
 	{
 		if (!empty($_SESSION['avoid_log']))
 		{
@@ -267,7 +248,7 @@ class SpamfilterController extends Spamfilter
 	/**
 	 * @brief The routine process to check the time it takes to store a message, when writing it, and to ban IP/word
 	 */
-	function triggerSendMessage(&$obj)
+	public function triggerSendMessage(&$obj)
 	{
 		if($this->user->isAdmin() || !empty($_SESSION['avoid_log']))
 		{
@@ -296,17 +277,17 @@ class SpamfilterController extends Spamfilter
 		if(!$output->toBool()) return $output;
 
 		// Check the specified time
-		$output = SpamfilterModel::checkLimited(TRUE);
+		$output = SpamfilterModel::checkLimited('message');
 		if(!$output->toBool()) return $output;
 
 		// Save a log
-		$this->insertLog();
+		$this->insertLog('message');
 	}
 
 	/**
 	 * @brief while document manager is running, stop filter
 	 */
-	function triggerManageDocument(&$obj)
+	public function triggerManageDocument(&$obj)
 	{
 		$this->setAvoidLog();
 	}
@@ -314,7 +295,7 @@ class SpamfilterController extends Spamfilter
 	/**
 	 * Trigger to check CAPTCHA.
 	 */
-	function triggerCheckCaptcha(&$obj)
+	public function triggerCheckCaptcha(&$obj)
 	{
 		$config = ModuleModel::getModuleConfig('spamfilter');
 		if (!SpamfilterModel::isCaptchaEnabled())
@@ -358,15 +339,73 @@ class SpamfilterController extends Spamfilter
 	}
 
 	/**
-	 * @brief Log registration
-	 * Register the newly accessed IP address in the log. In case the log interval is withing a certain time,
-	 * register it as a spammer
+	 * Block an IP.
+	 *
+	 * @param array|string $ipaddress_list
+	 * @param ?string $description
+	 * @return BaseObject
 	 */
-	function insertLog()
+	public static function insertIP($ipaddress_list, $description = null)
 	{
-		$output = executeQuery('spamfilter.insertLog');
+		if (!is_array($ipaddress_list))
+		{
+			$ipaddress_list = array_map('trim', explode("\n", $ipaddress_list));
+		}
+		$fail_list = '';
+		$output = null;
+
+		foreach ($ipaddress_list as $ipaddress)
+		{
+			if ($ipaddress === '')
+			{
+				continue;
+			}
+
+			$args = new stdClass;
+			if (preg_match('@^(.+?)(?://|#)(.*)$@', $ipaddress, $matches))
+			{
+				$args->ipaddress = trim($matches[1]);
+				$args->description = trim($matches[2]);
+			}
+			else
+			{
+				$args->ipaddress = $ipaddress;
+				$args->description = $description;
+			}
+
+			if (!Zittme\Framework\Filters\IpFilter::validateRange($args->ipaddress))
+			{
+				return new BaseObject(-1, 'msg_invalid_ip');
+			}
+
+			$output = executeQuery('spamfilter.insertDeniedIP', $args);
+			if (!$output->toBool())
+			{
+				$fail_list .= $args->ipaddress . '<br />';
+			}
+		}
+
+		if ($output)
+		{
+			$output->add('fail_list', $fail_list);
+		}
+		else
+		{
+			$output = new BaseObject();
+		}
+
+		Zittme\Framework\Cache::delete('spamfilter:denied_ip_list');
 		return $output;
 	}
+
+	/**
+	 * Log an action to be counted later.
+	 *
+	 * @param ?string $action_type
+	 * @return BaseObject
+	 */
+	public static function insertLog(?string $action_type = null): BaseObject
+	{
+		return executeQuery('spamfilter.insertLog', ['action_type' => $action_type]);
+	}
 }
-/* End of file spamfilter.controller.php */
-/* Location: ./modules/spamfilter/spamfilter.controller.php */

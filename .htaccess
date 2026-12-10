@@ -7,7 +7,7 @@ RewriteRule ^files/(attach|config|cache)/.+\.(ph(p|t|ar)?[0-9]?|p?html?|cgi|pl|e
 RewriteRule ^files/(env|member_extra_info/(new_message_flags|point))/ - [L,F]
 RewriteRule ^files/(cache/(member_identity|zittme_connect)|kits)(/|$) - [L,F]
 RewriteRule ^files/cache/pointRecal\.txt$ - [L,F]
-RewriteRule ^(\.git|\.ht|\.travis|codeception\.|composer\.|Gruntfile\.js|package\.json|CONTRIBUTING|COPYRIGHT|LICENSE|README) - [L,F]
+RewriteRule ^(\.git|\.ht|\.travis|codeception\.|composer\.|Gruntfile\.js|package\.json|phpstan\.|CONTRIBUTING|COPYRIGHT|LICENSE|README|SECURITY) - [L,F]
 
 # static files
 RewriteCond %{SCRIPT_FILENAME} !-f

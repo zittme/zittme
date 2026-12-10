@@ -2021,9 +2021,9 @@ class MenuAdminController extends Menu
 			$name_str = sprintf('$_names = array(%s); print $_names[$lang_type];', $name_arr_str);
 
 			$url = escape($node->url);
-			$icon = Zittme\Framework\Filters\HTMLFilter::clean($node->icon ?? '', true);
-			$class = Zittme\Framework\Filters\HTMLFilter::clean($node->class ?? '', true);
-			$desc = Zittme\Framework\Filters\HTMLFilter::clean($node->desc ?? '', true);
+			$icon = Zittme\Framework\Filters\HTMLFilter::clean($node->icon ?? '', true, false);
+			$class = Zittme\Framework\Filters\HTMLFilter::clean($node->class ?? '', true, false);
+			$desc = Zittme\Framework\Filters\HTMLFilter::clean($node->desc ?? '', true, false);
 			$desc = preg_replace('/(\$user_lang)-&gt;(userLang[0-9]+)/', '$1->$2', $desc);
 			if(preg_match('/^([0-9a-zA-Z\_\-]+)$/', $node->url))
 			{
@@ -2147,7 +2147,7 @@ class MenuAdminController extends Menu
 				}
 				else
 				{
-					$name_arr_str .= sprintf('"%s"=>%s,', $key, var_export(Zittme\Framework\Filters\HTMLFilter::clean($val, true), true));
+					$name_arr_str .= sprintf('"%s"=>%s,', $key, var_export(Zittme\Framework\Filters\HTMLFilter::clean($val, true, false), true));
 				}
 			}
 			$name_str = sprintf('$_menu_names[%d] = array(%s); %s', $node->menu_item_srl, $name_arr_str, $child_output['name']);
@@ -2174,9 +2174,9 @@ class MenuAdminController extends Menu
 			// List variables
 			$href = escape($node->href ?? '', false);
 			$url = escape($node->url ?? '', false);
-			$icon = Zittme\Framework\Filters\HTMLFilter::clean($node->icon ?? '', true);
-			$class = Zittme\Framework\Filters\HTMLFilter::clean($node->class ?? '', true);
-			$desc = Zittme\Framework\Filters\HTMLFilter::clean($node->desc ?? '', true);
+			$icon = Zittme\Framework\Filters\HTMLFilter::clean($node->icon ?? '', true, false);
+			$class = Zittme\Framework\Filters\HTMLFilter::clean($node->class ?? '', true, false);
+			$desc = Zittme\Framework\Filters\HTMLFilter::clean($node->desc ?? '', true, false);
 			$desc = preg_replace('/(\$user_lang)-&gt;(userLang[0-9]+)/', '$1->$2', $desc);
 			if(preg_match('/^([0-9a-zA-Z\_\-]+)$/i', $node->url))
 			{

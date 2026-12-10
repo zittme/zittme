@@ -36,7 +36,7 @@ class pollWidget extends WidgetHandler
 		Context::set('poll_data', $poll_data);
 		Context::set('colorset', $args->colorset);
 		Context::set('poll_srl', $args->poll_srl);
-		Context::set('style', $args->style);
+		Context::set('style', '');
 
 		// Compile a template
 		$oTemplate = TemplateHandler::getInstance();
