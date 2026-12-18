@@ -1530,6 +1530,7 @@ $lang->identity_truora_unavailable = '無法連線到身分驗證服務。請稍
 $lang->identity_truora_mock_forbidden = '目前無法使用身分驗證。請聯絡網站管理員。';
 $lang->msg_sns_login_to_link = '已有使用相同電子郵件註冊的帳號。請先登入該帳號，再到我的資料中連結社群帳號。';
 $lang->msg_sns_unlink_set_password = '您尚未設定密碼，因此無法解除最後一個社群帳號的連結。請先設定密碼。';
+$lang->msg_sns_reauth_required = '為了安全，請重新登入。請先登出，再用社群帳號重新登入即可繼續。';
 $lang->about_social_temp_email = '這是社群登入建立的暫時地址。改成真實的電子郵件後，就能使用找回密碼。';
 $lang->msg_sns_signup_identity_required = '本網站註冊時需要身分驗證，因此無法用社群登入建立新帳號。請使用一般會員註冊。';
 $lang->identity_truora_pending = '正在確認驗證結果。請稍候再按下方按鈕。';

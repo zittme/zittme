@@ -197,7 +197,7 @@ class Theme
 		}
 
 		$parts = explode(self::SEPARATOR, $value, 2);
-		if (count($parts) !== 2 || !self::isValidName($parts[0]) || $parts[1] === '')
+		if (count($parts) !== 2 || !self::isValidName($parts[0]) || !preg_match('/^[a-zA-Z0-9_.-]+$/', $parts[1]) || strpos($parts[1], '..') !== false)
 		{
 			return null;
 		}

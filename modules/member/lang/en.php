@@ -527,6 +527,7 @@ $lang->identity_truora_unavailable = 'Could not connect to the identity verifica
 $lang->identity_truora_mock_forbidden = 'Identity verification is not available right now. Please contact the site administrator.';
 $lang->msg_sns_login_to_link = 'An account with this email address already exists. Log in to that account first, then link your social account from your account settings.';
 $lang->msg_sns_unlink_set_password = 'You have not set a password, so you cannot unlink your last social account. Please set a password first.';
+$lang->msg_sns_reauth_required = 'For your security, please sign in again. Log out and sign back in with your social account to continue.';
 $lang->about_social_temp_email = 'This is a temporary address created by social login. If you change it to your real email, you can use password recovery.';
 $lang->msg_sns_signup_identity_required = 'This site requires identity verification to sign up, so you cannot create a new account with social login. Please use the regular sign-up form.';
 $lang->identity_truora_pending = 'Your verification result is being checked. Please press the button below in a moment.';

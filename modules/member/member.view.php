@@ -440,6 +440,7 @@ class MemberView extends Member
 		$member_info = MemberModel::getMemberInfoByMemberSrl($logged_info->member_srl);
 		if($member_info && !$member_info->password)
 		{
+			MemberController::checkRecentSnsLogin();
 			$_SESSION['rechecked_password_step'] = 'VALIDATE_PASSWORD';
 			$this->dispMemberModifyInfo();
 			return;

@@ -779,7 +779,7 @@ class SiteEditor extends \ModuleObject
 			throw new InvalidRequest;
 		}
 
-		$extra_vars = $raw->extra_vars ? unserialize($raw->extra_vars) : null;
+		$extra_vars = $raw->extra_vars ? unserialize($raw->extra_vars, ['allowed_classes' => ['stdClass']]) : null;
 		if (!is_object($extra_vars))
 		{
 			$extra_vars = new \stdClass;

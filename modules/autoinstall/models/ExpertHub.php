@@ -230,7 +230,7 @@ class ExpertHub
 		$links = [];
 		foreach ($files as $file)
 		{
-			if (!is_array($file) || ($file['error'] ?? \UPLOAD_ERR_NO_FILE) !== \UPLOAD_ERR_OK)
+			if (!is_array($file) || ($file['error'] ?? \UPLOAD_ERR_NO_FILE) !== \UPLOAD_ERR_OK || !is_uploaded_file((string)($file['tmp_name'] ?? '')))
 			{
 				continue;
 			}

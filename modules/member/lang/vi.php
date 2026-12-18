@@ -1538,6 +1538,7 @@ $lang->identity_truora_unavailable = 'Không thể kết nối tới dịch vụ
 $lang->identity_truora_mock_forbidden = 'Hiện không thể dùng xác minh danh tính. Vui lòng liên hệ quản trị viên trang web.';
 $lang->msg_sns_login_to_link = 'Đã có tài khoản đăng ký bằng email này. Hãy đăng nhập vào tài khoản đó, rồi liên kết tài khoản mạng xã hội trong phần thông tin cá nhân.';
 $lang->msg_sns_unlink_set_password = 'Bạn chưa đặt mật khẩu nên không thể hủy liên kết tài khoản mạng xã hội cuối cùng. Hãy đặt mật khẩu trước.';
+$lang->msg_sns_reauth_required = 'Vì lý do bảo mật, vui lòng đăng nhập lại. Hãy đăng xuất rồi đăng nhập lại bằng tài khoản mạng xã hội để tiếp tục.';
 $lang->about_social_temp_email = 'Đây là địa chỉ tạm do đăng nhập mạng xã hội tạo ra. Nếu đổi sang email thật, bạn có thể dùng chức năng tìm lại mật khẩu.';
 $lang->msg_sns_signup_identity_required = 'Trang web này yêu cầu xác minh danh tính khi đăng ký nên không thể tạo tài khoản mới bằng đăng nhập mạng xã hội. Vui lòng dùng biểu mẫu đăng ký thông thường.';
 $lang->identity_truora_pending = 'Đang kiểm tra kết quả xác minh. Vui lòng nhấn nút bên dưới sau giây lát.';

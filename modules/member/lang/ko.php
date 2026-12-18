@@ -528,6 +528,7 @@ $lang->identity_truora_unavailable = '신원 인증 서비스에 연결하지 �
 $lang->identity_truora_mock_forbidden = '지금은 본인인증을 이용할 수 없습니다. 사이트 관리자에게 문의해 주세요.';
 $lang->msg_sns_login_to_link = '같은 이메일로 가입한 계정이 이미 있습니다. 그 계정으로 로그인한 뒤 내 정보의 소셜 계정 연결에서 연결해 주세요.';
 $lang->msg_sns_unlink_set_password = '비밀번호를 설정하지 않아서 마지막 소셜 계정은 연결을 해제할 수 없어요. 먼저 비밀번호를 설정해 주세요.';
+$lang->msg_sns_reauth_required = '안전을 위해 다시 로그인해 주세요. 로그아웃한 뒤 소셜 계정으로 다시 로그인하면 이어서 진행할 수 있어요.';
 $lang->about_social_temp_email = '소셜 로그인으로 만든 임시 주소입니다. 실제 이메일로 바꾸면 비밀번호 찾기를 쓸 수 있어요.';
 $lang->msg_sns_signup_identity_required = '이 사이트는 가입할 때 본인인증이 필요해서 소셜 로그인으로는 새로 가입할 수 없습니다. 일반 회원가입으로 가입해 주세요.';
 $lang->identity_truora_pending = '인증 결과를 확인하고 있습니다. 잠시 후 아래 버튼을 눌러 주세요.';

@@ -1534,6 +1534,7 @@ $lang->identity_truora_unavailable = '本人確認サービスに接続できま
 $lang->identity_truora_mock_forbidden = '現在、本人確認をご利用いただけません。サイト管理者にお問い合わせください。';
 $lang->msg_sns_login_to_link = '同じメールアドレスで登録済みのアカウントがあります。そのアカウントでログインしてから、マイ情報のソーシャルアカウント連携で連携してください。';
 $lang->msg_sns_unlink_set_password = 'パスワードが未設定のため、最後のソーシャルアカウントは連携を解除できません。先にパスワードを設定してください。';
+$lang->msg_sns_reauth_required = '安全のため、もう一度ログインしてください。ログアウトしてソーシャルアカウントで再ログインすると続行できます。';
 $lang->about_social_temp_email = 'ソーシャルログインで作成された仮のアドレスです。実際のメールアドレスに変更すると、パスワードの再設定を使えます。';
 $lang->msg_sns_signup_identity_required = 'このサイトでは会員登録に本人確認が必要なため、ソーシャルログインでの新規登録はできません。通常の会員登録をご利用ください。';
 $lang->identity_truora_pending = '認証結果を確認しています。しばらくしてから下のボタンを押してください。';

@@ -195,6 +195,11 @@ class EditorModel extends Editor
 		// editor.html 에서 {$변수}로 바로 쓸 수 있게 한다. extra_vars 가 없으면 아무 것도 하지 않는다.
 		foreach ((array) self::getSkinConfig($option->editor_skin) as $skin_var_key => $skin_var_val)
 		{
+			$current = Context::get($skin_var_key);
+			if (is_object($current) || is_array($current) || in_array($skin_var_key, ['is_logged', 'act', 'mid', 'module', 'lang_type', 'request_uri'], true))
+			{
+				continue;
+			}
 			Context::set($skin_var_key, $skin_var_val);
 		}
 		Context::set('editor_height', $option->editor_height);

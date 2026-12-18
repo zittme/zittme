@@ -1041,6 +1041,7 @@ class MemberController extends Member
 		// already established by the logged-in session, so skip the password re-check.
 		if($member_info && !$member_info->password)
 		{
+			self::checkRecentSnsLogin();
 			$_SESSION['rechecked_password_step'] = 'VALIDATE_PASSWORD';
 		}
 		else
@@ -1328,6 +1329,10 @@ class MemberController extends Member
 
 		// Social-only members have no password hash, so there is no current password to verify.
 		$has_password = !empty($member_info->password);
+		if (!$has_password)
+		{
+			self::checkRecentSnsLogin();
+		}
 		if ($has_password && !MemberModel::isValidPassword($member_info->password, $current_password, $member_srl))
 		{
 			throw new Zittme\Framework\Exception('invalid_current_password');
@@ -1466,8 +1471,11 @@ class MemberController extends Member
 		$logged_info = Context::get('logged_info');
 		$member_srl = $logged_info->member_srl;
 		$member_info = MemberModel::getMemberInfoByMemberSrl($member_srl);
-		// Verify the current password. Social-only members have no password set
-		// (empty hash) and are identified by their logged-in session, so skip it.
+		// Social-only members have no password set (empty hash); a recent social login stands in for it.
+		if (!$member_info->password)
+		{
+			self::checkRecentSnsLogin();
+		}
 		if ($member_info->password && !MemberModel::isValidPassword($member_info->password, $password))
 		{
 			throw new Zittme\Framework\Exception('invalid_password');
@@ -2185,6 +2193,18 @@ class MemberController extends Member
 	}
 
 	/**
+	 * Members without a password confirm sensitive changes by a recent social login.
+	 */
+	public static function checkRecentSnsLogin()
+	{
+		$at = (int)($_SESSION['member_sns_login_at'] ?? 0);
+		if ($at <= 0 || time() - $at > 1800)
+		{
+			throw new Zittme\Framework\Exception('msg_sns_reauth_required');
+		}
+	}
+
+	/**
 	 * Log in a member linked to a social account.
 	 *
 	 * doLogin() only accepts identifiers enabled in the login settings, which a
@@ -2226,6 +2246,7 @@ class MemberController extends Member
 
 		Zittme\Framework\Session::login($member_info->member_srl);
 		self::updateLastLogin($member_info->member_srl);
+		$_SESSION['member_sns_login_at'] = time();
 		$this->setSessionInfo();
 
 		$config = MemberModel::getMemberConfig();

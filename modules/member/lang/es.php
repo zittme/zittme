@@ -518,6 +518,7 @@ $lang->identity_truora_unavailable = 'No se pudo conectar con el servicio de ver
 $lang->identity_truora_mock_forbidden = 'La verificación de identidad no está disponible por ahora. Ponte en contacto con el administrador del sitio.';
 $lang->msg_sns_login_to_link = 'Ya existe una cuenta con este correo electrónico. Inicia sesión en esa cuenta y vincula tu cuenta social desde tu información personal.';
 $lang->msg_sns_unlink_set_password = 'No has establecido una contraseña, por lo que no puedes desvincular tu última cuenta social. Establece primero una contraseña.';
+$lang->msg_sns_reauth_required = 'Por seguridad, vuelve a iniciar sesión. Cierra la sesión y entra de nuevo con tu cuenta social para continuar.';
 $lang->about_social_temp_email = 'Esta es una dirección temporal creada por el inicio de sesión social. Si la cambias por tu correo real, podrás recuperar la contraseña.';
 $lang->msg_sns_signup_identity_required = 'Este sitio exige verificación de identidad para registrarse, por lo que no se puede crear una cuenta nueva con el inicio de sesión social. Usa el registro normal.';
 $lang->identity_truora_pending = 'Estamos comprobando el resultado de tu verificación. Pulsa el botón de abajo en un momento.';

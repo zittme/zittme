@@ -813,6 +813,15 @@ class LayoutAdminController extends Layout
 			Context::set('msg', lang('msg_layout_image_target'));
 			return;
 		}
+		if(preg_match('/\.svg$/i', $img['name']))
+		{
+			$svg = Zittme\Framework\Security::sanitize((string)file_get_contents($img['tmp_name']), 'svg');
+			if($svg === '' || !file_put_contents($img['tmp_name'], $svg))
+			{
+				Context::set('msg', lang('msg_layout_image_target'));
+				return;
+			}
+		}
 
 		$path = sprintf('./files/attach/images/%s/', $layoutSrl);
 		$tmpPath = $path . 'tmp/';
@@ -857,6 +866,20 @@ class LayoutAdminController extends Layout
 		{
 			$this->stop('msg_layout_image_target');
 			return;
+		}
+		if(!LayoutModel::getLayoutRawData($layoutSrl, ['layout_srl']))
+		{
+			$this->stop('msg_invalid_request');
+			return;
+		}
+		if(preg_match('/\.svg$/i', $img['name']))
+		{
+			$svg = Zittme\Framework\Security::sanitize((string)file_get_contents($img['tmp_name']), 'svg');
+			if($svg === '' || !file_put_contents($img['tmp_name'], $svg))
+			{
+				$this->stop('msg_layout_image_target');
+				return;
+			}
 		}
 
 		$path = sprintf('./files/attach/images/%d/', $layoutSrl);
