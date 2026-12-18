@@ -225,6 +225,7 @@ class AutoinstallAdminView extends Autoinstall
 			throw new Zittme\Framework\Exceptions\TargetNotFound;
 		}
 
+		$portfolio->content = Zittme\Framework\Filters\HTMLFilter::clean((string)($portfolio->content ?? ''));
 		Context::set('portfolio', $portfolio);
 		Context::set('zittme_account', Zittme\Modules\Autoinstall\Models\Account::get());
 		Context::set('zittme_connect_url', Zittme\Modules\Autoinstall\Models\Account::getConnectUrl());
@@ -244,6 +245,7 @@ class AutoinstallAdminView extends Autoinstall
 			throw new Zittme\Framework\Exceptions\TargetNotFound;
 		}
 
+		$profile->content = Zittme\Framework\Filters\HTMLFilter::clean((string)($profile->content ?? ''));
 		Context::set('expert', $profile);
 		Context::set('zittme_account', Zittme\Modules\Autoinstall\Models\Account::get());
 		Context::set('zittme_connect_url', Zittme\Modules\Autoinstall\Models\Account::getConnectUrl());
@@ -265,19 +267,6 @@ class AutoinstallAdminView extends Autoinstall
 		// Return to the screen (store/expert) that started the link
 		$this->setRedirectUrl(getNotEncodedUrl('', 'module', 'admin', 'act',
 			Zittme\Modules\Autoinstall\Models\Account::getOriginAct()));
-	}
-
-	/**
-	 * Disconnect the zitt.me account.
-	 */
-	public function dispAutoinstallAdminDisconnect()
-	{
-		Zittme\Modules\Autoinstall\Models\Account::clear();
-
-		$this->setMessage('success_updated');
-		// Return to the screen that requested the disconnect
-		$act = Context::get('from') === 'experts' ? 'dispAutoinstallAdminExperts' : 'dispAutoinstallAdminIndex';
-		$this->setRedirectUrl(getNotEncodedUrl('', 'module', 'admin', 'act', $act));
 	}
 
 	/**
@@ -321,6 +310,7 @@ class AutoinstallAdminView extends Autoinstall
 			throw new Zittme\Framework\Exceptions\TargetNotFound;
 		}
 
+		$package->description = Zittme\Framework\Filters\HTMLFilter::clean((string)$package->description);
 		Context::set('package', $package);
 		Context::set('type', $package->type);
 		Context::set('update_info', $package->getUpdateInfo());

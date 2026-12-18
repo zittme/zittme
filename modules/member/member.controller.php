@@ -1295,7 +1295,7 @@ class MemberController extends Member
 
 		// Clear cache and set session refresh flag
 		self::clearMemberCache($args->member_srl);
-		$_SESSION['RHYMIX']['next_refresh'] = true;
+		$_SESSION['Zittme']['next_refresh'] = true;
 
 		// Return result
 		$this->add('member_srl', $args->member_srl);
@@ -1360,7 +1360,7 @@ class MemberController extends Member
 
 		// Clear cache and set session refresh flag
 		self::clearMemberCache($member_srl);
-		$_SESSION['RHYMIX']['next_refresh'] = true;
+		$_SESSION['Zittme']['next_refresh'] = true;
 
 		$this->add('member_srl', $member_srl);
 		$this->setMessage('member.msg_password_changed');
@@ -1433,7 +1433,7 @@ class MemberController extends Member
 
 		// Clear cache and set session refresh flag
 		self::clearMemberCache($member_srl);
-		$_SESSION['RHYMIX']['next_refresh'] = true;
+		$_SESSION['Zittme']['next_refresh'] = true;
 
 		// Insert auth log
 		self::insertAuthLog($member_srl, 'password_change', (object)['type' => 'reset']);
@@ -2044,7 +2044,7 @@ class MemberController extends Member
 			'success' => (bool)$success,
 			'message' => (string)$message,
 			'data' => $data,
-		], JSON_UNESCAPED_UNICODE);
+		], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
 
 		// Never send a session cookie here. The provider callback is a cross-site
 		// POST without our session cookie, so the framework would issue a new one
@@ -2060,7 +2060,7 @@ class MemberController extends Member
 		echo 'try { if (window.opener) { window.opener.postMessage(' . $payload . ', window.location.origin); } } catch(e) {}';
 		if(!$success)
 		{
-			echo 'alert(' . json_encode((string)$message, JSON_UNESCAPED_UNICODE) . ');';
+			echo 'alert(' . json_encode((string)$message, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ');';
 		}
 		echo 'window.close();';
 		echo '</script>';
@@ -2208,6 +2208,11 @@ class MemberController extends Member
 		if($member_info->limit_date && substr($member_info->limit_date, 0, 8) >= date('Ymd'))
 		{
 			return new BaseObject(-9, sprintf(lang('msg_user_limited'), zdate($member_info->limit_date, 'Y-m-d')));
+		}
+		if($member_info->is_admin === 'Y' && !getAdminModel('member')->getMemberAdminIPCheck())
+		{
+			self::insertAuthLog($member_info->member_srl, 'login_denied_admin_ip');
+			return new BaseObject(-1, 'msg_admin_ip_not_allowed');
 		}
 
 		$trigger_obj = new stdClass();

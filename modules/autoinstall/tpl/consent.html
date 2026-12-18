@@ -55,7 +55,7 @@
 				<input type="hidden" name="success_return_url" value="{getUrl('', 'module', 'admin', 'act', 'dispAutoinstallAdminIndex')}" />
 				<button type="submit" class="zmst-btn">{$lang->cmd_store_consent_disagree}</button>
 			</form>
-			<a cond="$consent_has_account && $zittme_store_consent !== 'Y'" class="zmst-btn" href="{getUrl('', 'module', 'admin', 'act', 'dispAutoinstallAdminDisconnect')}">{$lang->cmd_store_consent_forget_account}</a>
+			<form cond="$consent_has_account && $zittme_store_consent !== 'Y'" action="./" method="post" style="display:inline"><input type="hidden" name="module" value="autoinstall" /><input type="hidden" name="act" value="procAutoinstallAdminDisconnect" /><button type="submit" class="zmst-btn">{$lang->cmd_store_consent_forget_account}</button></form>
 		</div>
 		<p class="zmst-consent-foot">{$lang->store_consent_change_later}</p>
 	</div>

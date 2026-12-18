@@ -58,6 +58,18 @@ class AutoinstallAdminController extends Autoinstall
 
 
 	/**
+	 * Disconnect the zitt.me account.
+	 */
+	public function procAutoinstallAdminDisconnect()
+	{
+		Zittme\Modules\Autoinstall\Models\Account::clear();
+
+		$this->setMessage('success_updated');
+		$act = Context::get('from') === 'experts' ? 'dispAutoinstallAdminExperts' : 'dispAutoinstallAdminIndex';
+		$this->setRedirectUrl(getNotEncodedUrl('', 'module', 'admin', 'act', $act));
+	}
+
+	/**
 	 * zitt.me 스토어 정보 전송 동의 저장. 동의하지 않으면 토큰·도메인을 보내지 않는다.
 	 */
 	public function procAutoinstallAdminSetConsent()

@@ -17,7 +17,7 @@
 					<img src="{\RX_BASEURL}common/img/logo.png" alt="" />
 					<strong>{$zittme_account->nick_name}</strong>
 				</span>
-				<a class="zmst-btn" href="{getUrl('', 'module', 'admin', 'act', 'dispAutoinstallAdminDisconnect', 'from', 'experts')}">{$lang->store_disconnect_account}</a>
+				<form action="./" method="post" style="display:inline"><input type="hidden" name="module" value="autoinstall" /><input type="hidden" name="act" value="procAutoinstallAdminDisconnect" /><input type="hidden" name="from" value="experts" /><button type="submit" class="zmst-btn">{$lang->store_disconnect_account}</button></form>
 			<!--@elseif($zittme_store_consent !== 'Y')-->
 				<span class="zmst-consent-note">{$lang->store_consent_needed}</span>
 				<a class="zmst-btn zmst-btn-outline" href="{$zittme_consent_url}">{$lang->cmd_store_consent_settings}</a>

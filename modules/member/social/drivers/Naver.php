@@ -66,8 +66,8 @@ class Naver extends Base
 		$userInfo->sns_name = $profile['nickname'] ?: $profile['name'];
 		$userInfo->sns_email = $profile['email'] ?? '';
 		$userInfo->sns_profile_image = $profile['profile_image'] ?? '';
-		// Naver only returns an email address it has verified.
-		$userInfo->sns_email_verified = $userInfo->sns_email !== '';
+		// Naver gives no verification flag for the contact address, so never auto-link by it.
+		$userInfo->sns_email_verified = false;
 
 		return $userInfo;
 	}

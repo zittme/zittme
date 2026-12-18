@@ -18,7 +18,7 @@
 		<action name="dispAutoinstallAdminPortfolio" type="view" menu_name="easyInstall" />
 		<action name="dispAutoinstallAdminExpertProfile" type="view" menu_name="easyInstall" />
 		<action name="dispAutoinstallAdminConnectCallback" type="view" menu_name="easyInstall" />
-		<action name="dispAutoinstallAdminDisconnect" type="view" menu_name="easyInstall" />
+		<action name="procAutoinstallAdminDisconnect" type="controller" />
 		<action name="dispAutoinstallAdminEnterService" type="view" menu_name="easyInstall" />
 		<action name="dispAutoinstallAdminConsent" type="view" menu_name="easyInstall" />
 		<action name="procAutoinstallAdminSetConsent" type="controller" />
