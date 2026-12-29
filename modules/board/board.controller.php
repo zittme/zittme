@@ -21,58 +21,14 @@ class BoardController extends Board
 		}
 		$logged_info = Context::get('logged_info');
 
-		// Fix any missing module configurations
-		BoardModel::fixModuleConfig($this->module_info);
-
 		// setup variables
 		$obj = Context::getRequestVars();
 		$obj->module_srl = $this->module_srl;
 		$obj->commentStatus = $obj->comment_status ?? null;
 		unset($obj->extra_vars);
 
-		// Remove disallowed Unicode symbols.
-		if ($this->module_info->filter_specialchars === 'Y')
-		{
-			if (isset($obj->title))
-			{
-				$obj->title = utf8_clean($obj->title);
-			}
-			if (isset($obj->content))
-			{
-				$obj->content = utf8_clean($obj->content);
-			}
-			if (isset($obj->tags))
-			{
-				$obj->tags = utf8_clean($obj->tags);
-			}
-		}
-
-		// Return error if content is empty.
-		if (is_empty_html_content($obj->content))
-		{
-			throw new Zittme\Framework\Exception('msg_empty_content');
-		}
-
-		// Return error if content is too large.
-		$document_length_limit = $this->module_info->document_length_limit * 1024;
-		if (strlen($obj->content) > $document_length_limit && !$this->grant->manager)
-		{
-			throw new Zittme\Framework\Exception('msg_content_too_long');
-		}
-
-		// Return error if content conains excessively large data URLs.
-		$inline_data_url_limit = $this->module_info->inline_data_url_limit * 1024;
-		preg_match_all('!src="\s*(data:[^,]*,[a-z0-9+/=\%\$\!._-]+)!i', (string)$obj->content, $matches);
-		foreach ($matches[1] as $match)
-		{
-			if (strlen($match) > $inline_data_url_limit)
-			{
-				throw new Zittme\Framework\Exception('msg_data_url_restricted');
-			}
-		}
-
 		// Check category
-		if (!$obj->category_srl && !$this->grant->manager && $this->module_info->allow_no_category !== 'Y')
+		if (!$obj->category_srl && !$this->grant->manager && ($this->module_info->allow_no_category ?? 'N')!== 'Y')
 		{
 			$category_list = DocumentModel::getCategoryList($this->module_srl);
 			if (count($category_list) > 0)
@@ -117,16 +73,80 @@ class BoardController extends Board
 			$obj->document_srl = getNextSequence();
 		}
 
+		// Get actual module info if the document exists
+		if($oDocument->isExists() && $oDocument->get('module_srl') != $this->module_info->module_srl)
+		{
+			$module_info = ModuleModel::getModuleInfoByModuleSrl($oDocument->get('module_srl'));
+			BoardModel::fixModuleConfig($module_info);
+		}
+		else
+		{
+			$module_info = $this->module_info;
+			BoardModel::fixModuleConfig($module_info);
+		}
+
+		// Remove disallowed Unicode symbols.
+		if ($module_info->filter_specialchars === 'Y')
+		{
+			if (isset($obj->title))
+			{
+				$obj->title = utf8_clean($obj->title);
+			}
+			if (isset($obj->content))
+			{
+				$obj->content = utf8_clean($obj->content);
+			}
+			if (isset($obj->tags))
+			{
+				$obj->tags = utf8_clean($obj->tags);
+			}
+		}
+
+		// Return error if content is empty.
+		if (is_empty_html_content($obj->content))
+		{
+			throw new Zittme\Framework\Exception('msg_empty_content');
+		}
+
+		// Return error if content is too large.
+		$document_length_limit = $module_info->document_length_limit * 1024;
+		if (strlen($obj->content) > $document_length_limit && !$this->grant->manager)
+		{
+			throw new Zittme\Framework\Exception('msg_content_too_long');
+		}
+
+		// Return error if content conains excessively large data URLs.
+		$inline_data_url_limit = $module_info->inline_data_url_limit * 1024;
+		preg_match_all('!src="\s*(data:[^,]*,[a-z0-9+/=\%\$\!._-]+)!i', (string)$obj->content, $matches);
+		foreach ($matches[1] as $match)
+		{
+			if (strlen($match) > $inline_data_url_limit)
+			{
+				throw new Zittme\Framework\Exception('msg_data_url_restricted');
+			}
+		}
+
+		// Validate and sanitize nick_name
+		if ($obj->nick_name)
+		{
+			$clean_nick_name = MemberModel::getCleanNickName($obj->nick_name);
+			if (!$clean_nick_name->toBool())
+			{
+				return $clean_nick_name;
+			}
+			$obj->nick_name = $clean_nick_name->get('nick_name');
+		}
+
 		// Set secret status
-		if (empty($this->module_info->use_status))
+		if (empty($module_info->use_status))
 		{
-			$this->module_info->use_status = ['PUBLIC'];
+			$module_info->use_status = ['PUBLIC'];
 		}
-		if (!is_array($this->module_info->use_status))
+		if (!is_array($module_info->use_status))
 		{
-			$this->module_info->use_status = explode('|@|', $this->module_info->use_status);
+			$module_info->use_status = explode('|@|', $module_info->use_status);
 		}
-		if (in_array('SECRET', $this->module_info->use_status))
+		if (in_array('SECRET', $module_info->use_status))
 		{
 			if ($obj->status === 'SECRET' || (isset($obj->is_secret) && $obj->is_secret === 'Y'))
 			{
@@ -143,19 +163,8 @@ class BoardController extends Board
 		}
 		unset($obj->is_secret);
 
-		// Validate and sanitize nick_name
-		if ($obj->nick_name)
-		{
-			$clean_nick_name = MemberModel::getCleanNickName($obj->nick_name);
-			if (!$clean_nick_name->toBool())
-			{
-				return $clean_nick_name;
-			}
-			$obj->nick_name = $clean_nick_name->get('nick_name');
-		}
-
 		// Set update log
-		if($this->module_info->update_log == 'Y')
+		if($module_info->update_log == 'Y')
 		{
 			$obj->update_log_setting = 'Y';
 		}
@@ -164,7 +173,7 @@ class BoardController extends Board
 		if($oDocument->isExists())
 		{
 			// Protect admin document
-			if ($this->module_info->protect_admin_content_update === 'Y')
+			if ($module_info->protect_admin_content_update === 'Y')
 			{
 				$member_info = MemberModel::getMemberInfo($oDocument->get('member_srl'));
 				if($member_info->is_admin == 'Y' && $logged_info->is_admin != 'Y')
@@ -177,9 +186,9 @@ class BoardController extends Board
 			if($oDocument->get('status') !== DocumentModel::getConfigStatus('temp'))
 			{
 				// Protect document by comment
-				if($this->module_info->protect_content == 'Y' || $this->module_info->protect_update_content == 'Y')
+				if($module_info->protect_content == 'Y' || $module_info->protect_update_content == 'Y')
 				{
-					$comment_limit = $this->module_info->protect_update_content_limit ?? 1;
+					$comment_limit = $module_info->protect_update_content_limit ?? 1;
 					if($oDocument->get('comment_count') >= $comment_limit && !$this->grant->manager)
 					{
 						throw new Zittme\Framework\Exception(sprintf(lang('msg_protect_update_content'), $comment_limit));
@@ -187,11 +196,11 @@ class BoardController extends Board
 				}
 
 				// Protect document by date
-				if($this->module_info->protect_document_regdate > 0 && !$this->grant->manager)
+				if($module_info->protect_document_regdate > 0 && !$this->grant->manager)
 				{
-					if($oDocument->get('regdate') < date('YmdHis', strtotime('-' . $this->module_info->protect_document_regdate . ' day')))
+					if($oDocument->get('regdate') < date('YmdHis', strtotime('-' . $module_info->protect_document_regdate . ' day')))
 					{
-						throw new Zittme\Framework\Exception(sprintf(lang('msg_protect_regdate_document'), $this->module_info->protect_document_regdate));
+						throw new Zittme\Framework\Exception(sprintf(lang('msg_protect_regdate_document'), $module_info->protect_document_regdate));
 					}
 				}
 
@@ -254,9 +263,9 @@ class BoardController extends Board
 				$oDocument->setGrantForSession();
 
 				// send an email to admin user
-				if (isset($this->module_info->admin_mail) && $this->module_info->admin_mail && config('mail.default_from'))
+				if (isset($module_info->admin_mail) && $module_info->admin_mail && config('mail.default_from'))
 				{
-					$browser_title = Context::replaceUserLang($this->module_info->browser_title);
+					$browser_title = Context::replaceUserLang($module_info->browser_title);
 					$mail_title = sprintf(lang('msg_document_notify_mail'), $browser_title, cut_str($obj->title, 20, '...'));
 					// 본문은 글 내용만 담고, 공통 메일 레이아웃(헤더·카드·버튼·푸터)을 씌운다
 					$document_url = getFullUrl('', 'document_srl', $output->get('document_srl'));
@@ -275,7 +284,7 @@ class BoardController extends Board
 					$oMail = new \Zittme\Framework\Mail();
 					$oMail->setSubject($mail_title);
 					$oMail->setBody($mail_content);
-					foreach (array_map('trim', explode(',', $this->module_info->admin_mail)) as $email_address)
+					foreach (array_map('trim', explode(',', $module_info->admin_mail)) as $email_address)
 					{
 						if ($email_address)
 						{
@@ -397,20 +406,29 @@ class BoardController extends Board
 			throw new Zittme\Framework\Exceptions\NotPermitted;
 		}
 
-		// Fix any missing module configurations
-		BoardModel::fixModuleConfig($this->module_info);
+		// Get actual module info
+		if ($oDocument->get('module_srl') != $this->module_info->module_srl)
+		{
+			$module_info = ModuleModel::getModuleInfoByModuleSrl($oDocument->get('module_srl'));
+			BoardModel::fixModuleConfig($module_info);
+		}
+		else
+		{
+			$module_info = $this->module_info;
+			BoardModel::fixModuleConfig($module_info);
+		}
 
 		// check protect content
-		if($this->module_info->protect_content == 'Y' || $this->module_info->protect_delete_content == 'Y')
+		if($module_info->protect_content == 'Y' || $module_info->protect_delete_content == 'Y')
 		{
-			$comment_limit = $this->module_info->protect_delete_content_limit ?? 1;
+			$comment_limit = $module_info->protect_delete_content_limit ?? 1;
 			if($oDocument->get('comment_count') >= $comment_limit && $this->grant->manager == false)
 			{
 				throw new Zittme\Framework\Exception(sprintf(lang('msg_protect_delete_content'), $comment_limit));
 			}
 		}
 
-		if ($this->module_info->protect_admin_content_delete === 'Y' && $this->user->is_admin !== 'Y')
+		if ($module_info->protect_admin_content_delete === 'Y' && $this->user->is_admin !== 'Y')
 		{
 			$member_info = MemberModel::getMemberInfo($oDocument->get('member_srl'));
 			if($member_info->is_admin === 'Y')
@@ -419,18 +437,18 @@ class BoardController extends Board
 			}
 		}
 
-		if($this->module_info->protect_document_regdate > 0 && $this->grant->manager == false)
+		if($module_info->protect_document_regdate > 0 && $this->grant->manager == false)
 		{
-			if($oDocument->get('regdate') < date('YmdHis', strtotime('-'.$this->module_info->protect_document_regdate.' day')))
+			if($oDocument->get('regdate') < date('YmdHis', strtotime('-'.$module_info->protect_document_regdate.' day')))
 			{
 				$format =  lang('msg_protect_regdate_document');
-				$massage = sprintf($format, $this->module_info->protect_document_regdate);
+				$massage = sprintf($format, $module_info->protect_document_regdate);
 				throw new Zittme\Framework\Exception($massage);
 			}
 		}
 		// generate document module controller object
 		$oDocumentController = DocumentController::getInstance();
-		if($this->module_info->trash_use == 'Y')
+		if($module_info->trash_use == 'Y')
 		{
 			$output = $oDocumentController->moveDocumentToTrash($oDocument);
 			if(!$output->toBool())
@@ -483,7 +501,6 @@ class BoardController extends Board
 		{
 			throw new Zittme\Framework\Exceptions\NotPermitted;
 		}
-		$logged_info = Context::get('logged_info');
 
 		// get the relevant data for inserting comment
 		$obj = Context::getRequestVars();
@@ -502,11 +519,27 @@ class BoardController extends Board
 		// Comments belong in the same module_srl as the document.
 		$obj->module_srl = $oDocument->get('module_srl');
 
+		// Check grant on actual module
+		$logged_info = Context::get('logged_info');
+		if ($obj->module_srl != $this->module_srl)
+		{
+			$module_info = ModuleModel::getModuleInfoByModuleSrl($obj->module_srl);
+			$grant = ModuleModel::getGrant($module_info, $logged_info);
+			if (!$grant->write_comment)
+			{
+				throw new Zittme\Framework\Exceptions\NotPermitted;
+			}
+		}
+		else
+		{
+			$module_info = $this->module_info;
+		}
+
 		// Fix any missing module configurations
-		BoardModel::fixModuleConfig($this->module_info);
+		BoardModel::fixModuleConfig($module_info);
 
 		// Remove disallowed Unicode symbols.
-		if ($this->module_info->filter_specialchars === 'Y')
+		if ($module_info->filter_specialchars === 'Y')
 		{
 			if (isset($obj->content))
 			{
@@ -521,14 +554,14 @@ class BoardController extends Board
 		}
 
 		// Return error if content is too large.
-		$comment_length_limit = ($this->module_info->comment_length_limit ?: 128) * 1024;
+		$comment_length_limit = ($module_info->comment_length_limit ?: 128) * 1024;
 		if (strlen($obj->content) > $comment_length_limit && !$this->grant->manager)
 		{
 			throw new Zittme\Framework\Exception('msg_content_too_long');
 		}
 
 		// Return error if content conains excessively large data URLs.
-		$inline_data_url_limit = ($this->module_info->inline_data_url_limit ?: 64) * 1024;
+		$inline_data_url_limit = ($module_info->inline_data_url_limit ?: 64) * 1024;
 		preg_match_all('!src="\s*(data:[^,]*,[a-z0-9+/=\%\$\!._-]+)!i', (string)$obj->content, $matches);
 		foreach ($matches[1] as $match)
 		{
@@ -562,21 +595,21 @@ class BoardController extends Board
 		}
 
 		// Set secret status
-		if (empty($this->module_info->use_status))
+		if (empty($module_info->use_status))
 		{
-			$this->module_info->use_status = ['PUBLIC'];
+			$module_info->use_status = ['PUBLIC'];
 		}
-		if (!is_array($this->module_info->use_status))
+		if (!is_array($module_info->use_status))
 		{
-			$this->module_info->use_status = explode('|@|', $this->module_info->use_status);
+			$module_info->use_status = explode('|@|', $module_info->use_status);
 		}
-		if (in_array('SECRET', $this->module_info->use_status))
+		if (in_array('SECRET', $module_info->use_status))
 		{
-			$this->module_info->secret = 'Y';
+			$module_info->secret = 'Y';
 		}
 		else
 		{
-			$this->module_info->secret = 'N';
+			$module_info->secret = 'N';
 			unset($obj->is_secret);
 		}
 
@@ -595,7 +628,7 @@ class BoardController extends Board
 		if (!$comment)
 		{
 			// Update document last_update info?
-			$update_document = $this->module_info->update_order_on_comment === 'N' ? false : true;
+			$update_document = $module_info->update_order_on_comment === 'N' ? false : true;
 
 			// Check parent comment.
 			if (!empty($obj->parent_srl))
@@ -609,7 +642,7 @@ class BoardController extends Board
 				{
 					throw new Zittme\Framework\Exceptions\NotPermitted;
 				}
-				if($parent_comment->isSecret() && $this->module_info->secret === 'Y')
+				if($parent_comment->isSecret() && $module_info->secret === 'Y')
 				{
 					$obj->is_secret = 'Y';
 				}
@@ -629,9 +662,9 @@ class BoardController extends Board
 		// UPDATE if comment_srl already exists.
 		else
 		{
-			if ($this->module_info->protect_update_comment === 'Y' && $this->grant->manager == false)
+			if ($module_info->protect_update_comment === 'Y' && $this->grant->manager == false)
 			{
-				$childs_limit = $this->module_info->protect_update_comment_limit ?? 1;
+				$childs_limit = $module_info->protect_update_comment_limit ?? 1;
 				$childs = CommentModel::getChildComments($obj->comment_srl);
 				if(count($childs) >= $childs_limit)
 				{
@@ -639,7 +672,7 @@ class BoardController extends Board
 				}
 			}
 
-			if ($this->module_info->protect_admin_content_update === 'Y')
+			if ($module_info->protect_admin_content_update === 'Y')
 			{
 				$member_info = MemberModel::getMemberInfo($comment->member_srl);
 				if($member_info->is_admin == 'Y' && $logged_info->is_admin != 'Y')
@@ -648,12 +681,12 @@ class BoardController extends Board
 				}
 			}
 
-			if ($this->module_info->protect_comment_regdate > 0 && $this->grant->manager == false)
+			if ($module_info->protect_comment_regdate > 0 && $this->grant->manager == false)
 			{
-				if($comment->get('regdate') < date('YmdHis', strtotime('-'.$this->module_info->protect_comment_regdate.' day')))
+				if($comment->get('regdate') < date('YmdHis', strtotime('-'.$module_info->protect_comment_regdate.' day')))
 				{
 					$format =  lang('msg_protect_regdate_comment');
-					$message = sprintf($format, $this->module_info->protect_comment_regdate);
+					$message = sprintf($format, $module_info->protect_comment_regdate);
 					throw new Zittme\Framework\Exception($message);
 				}
 			}
@@ -704,13 +737,29 @@ class BoardController extends Board
 			throw new Zittme\Framework\Exceptions\NotPermitted;
 		}
 
+		// Check grant on actual module
+		$logged_info = Context::get('logged_info');
+		if ($comment->get('module_srl') != $this->module_srl)
+		{
+			$module_info = ModuleModel::getModuleInfoByModuleSrl($comment->get('module_srl'));
+			$grant = ModuleModel::getGrant($module_info, $logged_info);
+			if (!$grant->write_comment)
+			{
+				throw new Zittme\Framework\Exceptions\NotPermitted;
+			}
+		}
+		else
+		{
+			$module_info = $this->module_info;
+		}
+
 		// Fix any missing module configurations
-		BoardModel::fixModuleConfig($this->module_info);
+		BoardModel::fixModuleConfig($module_info);
 
 		$childs = null;
-		if($this->module_info->protect_delete_comment === 'Y' && $this->grant->manager == false)
+		if($module_info->protect_delete_comment === 'Y' && $this->grant->manager == false)
 		{
-			$childs_limit = $this->module_info->protect_delete_comment_limit ?? 1;
+			$childs_limit = $module_info->protect_delete_comment_limit ?? 1;
 			$childs = CommentModel::getChildComments($comment_srl);
 			if(count($childs) >= $childs_limit)
 			{
@@ -718,7 +767,7 @@ class BoardController extends Board
 			}
 		}
 
-		if ($this->module_info->protect_admin_content_delete === 'Y' && $this->user->is_admin !== 'Y')
+		if ($module_info->protect_admin_content_delete === 'Y' && $this->user->is_admin !== 'Y')
 		{
 			$member_info = MemberModel::getMemberInfo($comment->get('member_srl'));
 			if($member_info->is_admin === 'Y')
@@ -727,39 +776,39 @@ class BoardController extends Board
 			}
 		}
 
-		if($this->module_info->protect_comment_regdate > 0 && $this->grant->manager == false)
+		if($module_info->protect_comment_regdate > 0 && $this->grant->manager == false)
 		{
-			if($comment->get('regdate') < date('YmdHis', strtotime('-'.$this->module_info->protect_comment_regdate.' day')))
+			if($comment->get('regdate') < date('YmdHis', strtotime('-'.$module_info->protect_comment_regdate.' day')))
 			{
 				$format =  lang('msg_protect_regdate_comment');
-				$message = sprintf($format, $this->module_info->protect_comment_regdate);
+				$message = sprintf($format, $module_info->protect_comment_regdate);
 				throw new Zittme\Framework\Exception($message);
 			}
 		}
 		// generate comment  controller object
 		$oCommentController = CommentController::getInstance();
-		if($this->module_info->comment_delete_message === 'yes' && $instant_delete != 'Y')
+		if($module_info->comment_delete_message === 'yes' && $instant_delete != 'Y')
 		{
 			$output = $oCommentController->updateCommentByDelete($comment, $this->grant->manager);
-			if($this->module_info->trash_use == 'Y')
+			if($module_info->trash_use == 'Y')
 			{
 				$output = $oCommentController->moveCommentToTrash($comment, true);
 			}
 		}
-		elseif(starts_with('only_comm', $this->module_info->comment_delete_message) && $instant_delete != 'Y')
+		elseif(starts_with('only_comm', $module_info->comment_delete_message) && $instant_delete != 'Y')
 		{
 			$childs = ($childs !== null) ? $childs : CommentModel::getChildComments($comment_srl);
 			if(count($childs) > 0)
 			{
 				$output = $oCommentController->updateCommentByDelete($comment, $this->grant->manager);
-				if($this->module_info->trash_use == 'Y')
+				if($module_info->trash_use == 'Y')
 				{
 					$output = $oCommentController->moveCommentToTrash($comment, true);
 				}
 			}
 			else
 			{
-				if($this->module_info->trash_use == 'Y')
+				if($module_info->trash_use == 'Y')
 				{
 					$output = $oCommentController->moveCommentToTrash($comment);
 				}
@@ -775,7 +824,7 @@ class BoardController extends Board
 		}
 		else
 		{
-			if($this->module_info->trash_use == 'Y')
+			if($module_info->trash_use == 'Y')
 			{
 				$output = $oCommentController->moveCommentToTrash($comment);
 			}

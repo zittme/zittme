@@ -81,12 +81,16 @@ class AdminAdminController extends Admin
 
 	public function _insertFavorite($site_srl, $module, $type = 'module')
 	{
-		return Zittme\Modules\Admin\Models\Favorite::insertFavorite($module, $type);
+		$module = (string)$module;
+		if (!Zittme\Modules\Admin\Models\Favorite::isFavorite($module))
+		{
+			return Zittme\Modules\Admin\Models\Favorite::insertFavorite($module, $type);
+		}
 	}
 
 	public function _deleteFavorite($favoriteSrl)
 	{
-		return Zittme\Modules\Admin\Models\Favorite::deleteFavorite($favoriteSrl);
+		return Zittme\Modules\Admin\Models\Favorite::deleteFavorite((int)$favoriteSrl);
 	}
 
 	public function _deleteAllFavorite()
