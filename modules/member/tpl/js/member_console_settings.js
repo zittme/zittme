@@ -64,6 +64,10 @@
 		var extra = sub('<div class="inline">' + esc(T('s_authmail_expires')) + ' ' + num('authmail_expires', '', T('s_authmail_expires')) + selc('authmail_expires_unit', unit, T('s_authmail_expires_unit')) + '</div>');
 		return srow('enable_confirm', swc('enable_confirm'), extra, { title: K.term('mail_auth', T('s_enable_confirm')) });
 	};
+	R.signup_admin_notify = function () {
+		var extra = V.signup_admin_notify === 'Y' ? sub('<div class="field"><label for="zmc-s-signup_admin_notify_to">' + esc(T('s_signup_admin_notify_to')) + '</label>' + txt('signup_admin_notify_to', { cls: 'w260', ph: T('s_signup_admin_notify_to_ph') }) + '</div>') : '';
+		return srow('signup_admin_notify', swc('signup_admin_notify'), extra);
+	};
 	R.def_group = function () {
 		var defs = K.GROUPS.filter(function (g) { return g.def; });
 		return srow('def_group', defs.map(function (g) { return K.gtag(g.id); }).join('') + '<a class="linkbtn" href="' + esc(K.B.urls.groups) + '">' + esc(T('s_def_group_link')) + '</a>', '', { title: K.term('def_group', T('s_def_group')) });
@@ -279,7 +283,7 @@
 	};
 
 	var ROWS = {
-		join: [['card', ['enable_join', 'enable_confirm', 'signup_dup_button', 'def_group', 'limit_day', 'redirect_url', 'email_hosts', 'denied_ids', 'denied_nicks']], ['card', ['special_phone', 'sms_limit']], ['card', ['form_link']]],
+		join: [['card', ['enable_join', 'enable_confirm', 'signup_dup_button', 'signup_admin_notify', 'def_group', 'limit_day', 'redirect_url', 'email_hosts', 'denied_ids', 'denied_nicks']], ['card', ['special_phone', 'sms_limit']], ['card', ['form_link']]],
 		login: [['card', ['identifiers', 'password_strength', 'login_limit', 'login_failure_except_ip', 'password_change_invalidate_other_sessions', 'login_invalidate_other_sessions', 'change_password_date', 'after_login_url', 'after_logout_url']]],
 		social: [['card', ['sns_login_enable', 'SNS']], ['title', 's_identity_title'], ['card', ['identity_enable', 'identity_provider', 'identity_dup_check', 'identity_signup_required', 'identity_find_account', 'identity_adult', 'identity_age_groups']], ['card', ['identity_danal']], ['card', ['identity_truora']], ['card', ['identity_extra']]],
 		terms: [['card', ['agreements']]],
@@ -472,7 +476,7 @@
 	function labelOf(key) {
 		var xf = (V.identity_extra || []).filter(function (f) { return f.name === key; })[0];
 		if (xf) return xf.label || T('s_identity_title');
-		var map = { enable_join_key: 'enable_join', authmail_expires: 'enable_confirm', authmail_expires_unit: 'enable_confirm', limit_day_description: 'limit_day', emailhost_check: 'email_hosts',
+		var map = { enable_join_key: 'enable_join', signup_admin_notify_to: 'signup_admin_notify', authmail_expires: 'enable_confirm', authmail_expires_unit: 'enable_confirm', limit_day_description: 'limit_day', emailhost_check: 'email_hosts',
 			special_phone_number: 'special_phone', special_phone_code: 'special_phone', max_auth_sms_count: 'sms_limit', max_auth_sms_count_time: 'sms_limit', max_error_count: 'login_limit', max_error_count_time: 'login_limit',
 			identity_adult_age: 'identity_adult', identity_danal_cpid: 'identity_danal', identity_danal_cppwd: 'identity_danal', identity_danal_charset: 'identity_danal', identity_truora_mode: 'identity_truora',
 			identity_truora_api_key: 'identity_truora', identity_truora_flow_id: 'identity_truora', identity_truora_countries: 'identity_truora', identity_truora_ttl: 'identity_truora', identity_truora_webhook_secret: 'identity_truora',

@@ -892,6 +892,7 @@ class MemberController extends Member
 		{
 			return $output;
 		}
+		self::notifySignupToAdmin(intval($args->member_srl), 'form');
 
 		// Identity-required signup: record the verified result and consume the session
 		if ($identity_verified)
@@ -2148,8 +2149,63 @@ class MemberController extends Member
 			$this->_snsDownloadProfileImage($member_srl, $userInfo->sns_profile_image);
 		}
 
+		self::notifySignupToAdmin(intval($member_srl), strval($userInfo->sns_type));
 		$this->_snsLogin($member_srl);
 		return $member_srl;
+	}
+
+	/**
+	 * Tell the addresses set in the member settings that someone signed up.
+	 *
+	 * @param int $member_srl
+	 * @param string $via 'form', or the social service used
+	 * @return void
+	 */
+	public static function notifySignupToAdmin(int $member_srl, string $via = 'form')
+	{
+		$config = MemberModel::getMemberConfig();
+		if (($config->signup_admin_notify ?? 'N') !== 'Y' || !config('mail.default_from'))
+		{
+			return;
+		}
+		$emails = array_filter(array_map('trim', explode(',', strval($config->signup_admin_notify_to ?? ''))), function($email) {
+			return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+		});
+		$member_info = MemberModel::getMemberInfoByMemberSrl($member_srl);
+		if (!$emails || !$member_info || !$member_info->member_srl)
+		{
+			return;
+		}
+
+		$site_title = Context::replaceUserLang(ModuleModel::getSiteInfo(0)->settings->title ?? '') ?: Context::getDefaultUrl();
+		$title = sprintf(lang('member.msg_signup_admin_notify_title'), $site_title, $member_info->nick_name);
+		$rows = array(
+			lang('nick_name') => escape($member_info->nick_name),
+			lang('email_address') => escape(preg_match('/@(sns|social-login)\.local$/i', strval($member_info->email_address)) ? '-' : $member_info->email_address),
+			lang('member.signup_admin_notify_via') => escape($via === 'form' ? lang('member.signup_admin_notify_via_form') : ucfirst($via)),
+			lang('regdate') => escape(zdate($member_info->regdate, 'Y-m-d H:i')),
+		);
+		$admin_url = getNotEncodedFullUrl('', 'module', 'admin', 'act', 'dispMemberAdminInsert', 'member_srl', $member_srl);
+		$content = \Zittme\Framework\MailTemplate::wrap($title, \Zittme\Framework\MailTemplate::infoTable($rows), array(
+			'button_url' => $admin_url,
+			'button_label' => lang('member.cmd_view_member_info'),
+		));
+
+		foreach ($emails as $email)
+		{
+			try
+			{
+				$oMail = new \Zittme\Framework\Mail();
+				$oMail->setSubject($title);
+				$oMail->setBody($content);
+				$oMail->addTo($email);
+				$oMail->send();
+			}
+			catch (\Throwable $e)
+			{
+				continue;
+			}
+		}
 	}
 
 	/**

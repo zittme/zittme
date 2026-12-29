@@ -1279,6 +1279,11 @@ $lang->member_admin_ui_settings = array(
 	's_signup_dup_button' => 'Botón de comprobar duplicados',
 	's_signup_dup_button_d' => 'Si lo activas, el registro muestra un botón "Comprobar" junto a ID, apodo y correo, y la edición del perfil junto a apodo y correo, y se desactiva la comprobación automática al salir del campo.',
 	's_signup_dup_button_k' => 'duplicado comprobar botón',
+	's_signup_admin_notify' => 'Aviso de registro por correo',
+	's_signup_admin_notify_d' => 'Si lo activas, se envía un correo a las direcciones de abajo cada vez que se registra un miembro nuevo. Ej.: para revisar los registros al momento',
+	's_signup_admin_notify_k' => 'aviso registro correo administrador nuevo miembro',
+	's_signup_admin_notify_to' => 'Enviar a',
+	's_signup_admin_notify_to_ph' => 'admin@example.com, staff@example.com',
 	's_authmail_expires' => 'Tiempo de validez del enlace',
 	's_authmail_expires_unit' => 'Unidad de tiempo',
 	's_confirm_on_sub' => 'Solo se pide a quienes se registren a partir de ahora. Los %1 miembros ya registrados no cambian.',
@@ -1542,3 +1547,6 @@ $lang->member_admin_ui_settings = array(
 	's_tour_3_d' => 'Cada ajuste se guarda al instante. Si te equivocas, pulsa [Deshacer].',
 );
 $lang->member_admin_term_def_group = array('t' => 'Grupo predeterminado', 'd' => 'Es el grupo al que entran automáticamente los miembros nuevos al registrarse.');
+$lang->msg_signup_admin_notify_title = '[%s] Nuevo miembro: %s';
+$lang->signup_admin_notify_via = 'Registro mediante';
+$lang->signup_admin_notify_via_form = 'Formulario de registro';

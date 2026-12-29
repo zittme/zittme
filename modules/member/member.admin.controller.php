@@ -260,7 +260,9 @@ class MemberAdminController extends Member
 			'nickname_spaces',
 			'allow_duplicate_nickname',
 			'member_profile_view',
-			'signup_dup_button'
+			'signup_dup_button',
+			'signup_admin_notify',
+			'signup_admin_notify_to'
 		);
 
 		// Update member mid
@@ -359,6 +361,26 @@ class MemberAdminController extends Member
 		else
 		{
 			$args->signup_dup_button = ($args->signup_dup_button === 'Y') ? 'Y' : 'N';
+		}
+		if ($args->signup_admin_notify === null)
+		{
+			unset($args->signup_admin_notify);
+		}
+		else
+		{
+			$args->signup_admin_notify = ($args->signup_admin_notify === 'Y') ? 'Y' : 'N';
+		}
+		if ($args->signup_admin_notify_to === null)
+		{
+			unset($args->signup_admin_notify_to);
+		}
+		else
+		{
+			$emails = preg_split('/[\s,;]+/', strval($args->signup_admin_notify_to), -1, PREG_SPLIT_NO_EMPTY);
+			$emails = array_unique(array_filter($emails, function($email) {
+				return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+			}));
+			$args->signup_admin_notify_to = implode(', ', $emails);
 		}
 
 		$oModuleController = getController('module');
