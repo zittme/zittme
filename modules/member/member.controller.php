@@ -2177,7 +2177,7 @@ class MemberController extends Member
 			return;
 		}
 
-		$site_title = Context::replaceUserLang(ModuleModel::getSiteInfo(0)->settings->title ?? '') ?: Context::getDefaultUrl();
+		$site_title = (string)config('mail.default_name') ?: (string)(Context::get('site_module_info')->browser_title ?? '') ?: Context::getSiteTitle() ?: Context::getDefaultUrl();
 		$title = sprintf(lang('member.msg_signup_admin_notify_title'), $site_title, $member_info->nick_name);
 		$rows = array(
 			lang('nick_name') => escape($member_info->nick_name),

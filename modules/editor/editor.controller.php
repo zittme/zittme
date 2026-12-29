@@ -319,7 +319,7 @@ class EditorController extends Editor
 		// Permission check
 		$logged_info = Context::get('logged_info');
 		$module_info = Context::get('current_module_info');
-		$grant = ModuleModel::getGrant($module_info, $logged_info);
+		$grant = ModuleModel::getGrant($module_info, $logged_info, ModuleModel::getModuleActionXml($module_info->module));
 		if ($module_info->module === 'page')
 		{
 			if (!$grant->can('config:*'))
